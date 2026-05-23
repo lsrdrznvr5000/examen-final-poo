@@ -1,0 +1,1275 @@
+/* styles.css */
+/* Importar tipografías de Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap');
+
+/* Variables de Diseño (Estilo Plague Inc. HUD) */
+:root {
+  --bg-darker: #05070a;
+  --bg-dark: #090d14;
+  --bg-card: rgba(14, 21, 33, 0.8);
+  --border-hud: rgba(255, 56, 96, 0.2);
+  --border-hud-active: rgba(255, 56, 96, 0.6);
+  
+  /* Colores tácticos */
+  --color-accent: #ff3860;       /* Rojo infección */
+  --color-accent-rgb: 255, 56, 96;
+  --color-warning: #f59e0b;      /* Amarillo biohazard */
+  --color-warning-rgb: 245, 158, 11;
+  --color-success: #10b981;      /* Verde erradicación */
+  --color-success-rgb: 16, 185, 129;
+  --color-cyan: #06b6d4;         /* Azul cian tecnológico */
+  
+  --text-main: #e2e8f0;          /* Blanco tenue */
+  --text-muted: #64748b;         /* Gris */
+  --font-hud: 'Rajdhani', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  
+  --shadow-glow: 0 0 15px rgba(255, 56, 96, 0.25);
+  --shadow-glow-strong: 0 0 25px rgba(255, 56, 96, 0.5);
+  --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reset y Estilos Globales */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) var(--bg-dark);
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-darker);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Rejilla de monitoreo táctica */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 56, 96, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 56, 96, 0.015) 1px, transparent 1px);
+  background-size: 25px 25px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Luces rojas difusas en las esquinas */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 10% 10%, rgba(255, 56, 96, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(255, 56, 96, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ticker de Noticias (Estilo Plague Inc.) */
+.news-ticker-container {
+  background: rgba(5, 7, 10, 0.95);
+  border-bottom: 1px solid var(--border-hud);
+  padding: 8px 24px;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-hud);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.news-label {
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  animation: pulse-label 1.5s infinite;
+}
+
+.news-label::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+.news-ticker {
+  flex-grow: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  color: #ef4444;
+  text-transform: uppercase;
+}
+
+.news-ticker-text {
+  display: inline-block;
+  animation: ticker-slide 20s linear infinite;
+  padding-left: 100%;
+}
+
+/* Encabezado HUD */
+header {
+  position: relative;
+  z-index: 10;
+  padding: 24px 40px;
+  background: linear-gradient(to bottom, rgba(9, 13, 20, 0.9), rgba(9, 13, 20, 0.5));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo-biohazard {
+  width: 45px;
+  height: 45px;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 8px rgba(255, 56, 96, 0.6));
+  animation: rotate-biohazard 20s linear infinite;
+}
+
+.brand h1 {
+  font-family: var(--font-hud);
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.brand h1 span {
+  font-size: 0.8rem;
+  color: var(--color-accent);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-top: -4px;
+}
+
+/* Estadísticas Globales del Servidor */
+.stats-panel {
+  display: flex;
+  gap: 30px;
+  font-family: var(--font-hud);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-shadow: 0 0 5px rgba(255, 56, 96, 0.3);
+}
+
+.stat-value.cyan {
+  color: var(--color-cyan);
+  text-shadow: 0 0 5px rgba(6, 182, 212, 0.3);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* Área Principal de Contenido */
+main {
+  flex-grow: 1;
+  position: relative;
+  z-index: 5;
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Panel de Controles / Filtros */
+.controls-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: rgba(14, 21, 33, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 16px 24px;
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+}
+
+.search-box-wrapper {
+  position: relative;
+  flex-grow: 1;
+  max-width: 500px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transition: var(--transition-fast);
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px 12px 42px;
+  background: rgba(5, 7, 10, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.search-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 10px rgba(255, 56, 96, 0.15);
+}
+
+.search-input:focus + .search-icon {
+  color: var(--color-accent);
+}
+
+/* Botón HUD Táctico */
+.btn-hud {
+  font-family: var(--font-hud);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, rgba(255, 56, 96, 0.1), rgba(255, 56, 96, 0.2));
+  border: 1px solid var(--color-accent);
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-fast);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-hud::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: 0.5s;
+}
+
+.btn-hud:hover::before {
+  left: 100%;
+}
+
+.btn-hud:hover {
+  background: rgba(255, 56, 96, 0.35);
+  box-shadow: var(--shadow-glow-strong);
+  transform: translateY(-2px);
+}
+
+.btn-hud:active {
+  transform: translateY(0);
+}
+
+/* Rejilla de Enfermedades / Patógenos */
+.diseases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 25px;
+}
+
+/* Ficha / Tarjeta de Patógeno */
+.pathogen-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hud);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.pathogen-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--color-accent);
+  border-left: 2px solid var(--color-accent);
+  pointer-events: none;
+}
+
+.pathogen-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--color-accent);
+  border-right: 2px solid var(--color-accent);
+  pointer-events: none;
+}
+
+.pathogen-card:hover {
+  border-color: var(--border-hud-active);
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--shadow-glow);
+}
+
+/* Visual del Patógeno (Analizador) */
+.pathogen-viewport {
+  height: 200px;
+  background: #05070a;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 56, 96, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Efecto de línea de escaneo */
+.pathogen-viewport::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 56, 96, 0.8);
+  box-shadow: 0 0 10px var(--color-accent);
+  animation: scan 4s linear infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pathogen-viewport img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+  filter: saturate(0.85) contrast(1.1) brightness(0.9);
+  transition: var(--transition-normal);
+}
+
+.pathogen-card:hover .pathogen-viewport img {
+  opacity: 0.9;
+  filter: saturate(1) contrast(1.15) brightness(1);
+  transform: scale(1.05);
+}
+
+.pathogen-svg {
+  width: 80%;
+  height: 80%;
+  filter: drop-shadow(0 0 10px rgba(var(--color-accent-rgb), 0.25));
+}
+
+/* Código del patógeno (HUD) */
+.pathogen-code {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-family: var(--font-hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  background: rgba(5, 7, 10, 0.85);
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  z-index: 2;
+}
+
+/* Nivel de Peligro */
+.pathogen-threat-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-family: var(--font-hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+}
+
+.pathogen-threat-badge.critico {
+  color: var(--color-accent);
+  background: rgba(255, 56, 96, 0.15);
+  box-shadow: 0 0 8px rgba(255, 56, 96, 0.2);
+}
+
+.pathogen-threat-badge.alto {
+  color: #ff5e3a;
+  background: rgba(255, 94, 58, 0.15);
+}
+
+.pathogen-threat-badge.moderado,
+.pathogen-threat-badge.medio {
+  color: var(--color-warning);
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.pathogen-threat-badge.bajo {
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.15);
+}
+
+/* Detalles Técnicos */
+.pathogen-details {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.pathogen-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.pathogen-name {
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pathogen-type {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: -2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Indicador de Gravedad del Patógeno */
+.severity-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.severity-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-hud);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.severity-bar-bg {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.severity-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-warning), var(--color-accent));
+  border-radius: 3px;
+  box-shadow: 0 0 6px var(--color-accent);
+}
+
+/* Síntomas */
+.symptoms-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.symptoms-title {
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 4px;
+}
+
+.symptoms-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.symptom-tag {
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 8px;
+  border-radius: 3px;
+  color: #cbd5e1;
+}
+
+.symptom-tag::before {
+  content: "•";
+  color: var(--color-accent);
+  margin-right: 4px;
+  font-weight: bold;
+}
+
+/* Info de Transmisión */
+.transmission-info {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #94a3b8;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 8px 10px;
+  border-left: 2px solid var(--color-cyan);
+  border-radius: 0 4px 4px 0;
+  margin-top: 4px;
+}
+
+/* Acciones en la tarjeta (Eliminar) */
+.card-actions {
+  padding: 12px 20px 20px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-erradicar {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px 14px;
+  font-family: var(--font-hud);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-fast);
+}
+
+.btn-erradicar:hover {
+  color: #fff;
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+}
+
+/* Modales Holográficos (Popup HUD) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-hud {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-hud-active);
+  box-shadow: var(--shadow-glow-strong);
+  width: 100%;
+  max-width: 600px;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-overlay.active .modal-hud {
+  transform: scale(1) translateY(0);
+}
+
+/* Esquinas de Modal HUD */
+.modal-hud::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border-top: 3px solid var(--color-accent);
+  border-left: 3px solid var(--color-accent);
+  pointer-events: none;
+}
+
+.modal-hud::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 15px;
+  height: 15px;
+  border-top: 3px solid var(--color-accent);
+  border-right: 3px solid var(--color-accent);
+  pointer-events: none;
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 56, 96, 0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 56, 96, 0.02);
+}
+
+.modal-title {
+  font-family: var(--font-hud);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-close-modal {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-fast);
+}
+
+.btn-close-modal:hover {
+  color: var(--color-accent);
+  transform: scale(1.1);
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+/* Formularios HUD Estilizados */
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-family: var(--font-hud);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(5, 7, 10, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px rgba(255, 56, 96, 0.15);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Rango Slider para Severidad */
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.form-slider {
+  flex-grow: 1;
+  accent-color: var(--color-accent);
+  height: 6px;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-value {
+  font-family: var(--font-hud);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Contenedor de Etiquetas Dinámicas (Síntomas) */
+.tag-input-wrapper {
+  background: rgba(5, 7, 10, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+  transition: var(--transition-fast);
+}
+
+.tag-input-wrapper:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px rgba(255, 56, 96, 0.15);
+}
+
+.tag-pill {
+  background: rgba(255, 56, 96, 0.12);
+  border: 1px solid rgba(255, 56, 96, 0.25);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: scale-up 0.15s ease-out;
+}
+
+.tag-pill button {
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.tag-pill button:hover {
+  color: #fff;
+}
+
+.tag-inner-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  flex-grow: 1;
+  min-width: 120px;
+}
+
+/* Cargador de Imágenes (Drag and Drop) */
+.image-selector-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 15px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-hud);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition-fast);
+  text-transform: uppercase;
+}
+
+.tab-btn.active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.drag-drop-zone {
+  border: 2px dashed rgba(255, 56, 96, 0.2);
+  background: rgba(255, 56, 96, 0.01);
+  padding: 30px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.drag-drop-zone:hover,
+.drag-drop-zone.dragover {
+  border-color: var(--color-accent);
+  background: rgba(255, 56, 96, 0.04);
+}
+
+.drag-drop-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent);
+  opacity: 0.7;
+}
+
+.drag-drop-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.image-preview-hud {
+  width: 100%;
+  height: 150px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 15px;
+  position: relative;
+  display: none;
+}
+
+.image-preview-hud.active {
+  display: block;
+}
+
+.image-preview-hud img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-remove-preview {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(5, 7, 10, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-remove-preview:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Pie del modal */
+.modal-footer {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(5, 7, 10, 0.5);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-cancel {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 20px;
+  font-family: var(--font-hud);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: var(--transition-fast);
+}
+
+.btn-cancel:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Toasts de Infección / Alertas */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  width: calc(100% - 48px);
+  pointer-events: none;
+}
+
+.toast-hud {
+  pointer-events: all;
+  background: rgba(5, 7, 10, 0.95);
+  border-radius: 4px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transform: translateX(120%);
+  animation: toast-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-left: 4px solid var(--color-accent);
+  position: relative;
+}
+
+.toast-hud.success {
+  border-left-color: var(--color-success);
+}
+
+.toast-hud.error {
+  border-left-color: var(--color-accent);
+}
+
+.toast-hud.warning {
+  border-left-color: var(--color-warning);
+}
+
+/* Esquinas en Toast */
+.toast-hud::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.toast-hud.success .toast-icon { color: var(--color-success); }
+.toast-hud.error .toast-icon { color: var(--color-accent); }
+.toast-hud.warning .toast-icon { color: var(--color-warning); }
+
+.toast-content {
+  flex-grow: 1;
+}
+
+.toast-title {
+  font-family: var(--font-hud);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 2px;
+}
+
+.toast-desc {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+/* Ticker animado de eliminación */
+.toast-hud.fade-out {
+  animation: toast-out 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Empty State */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 40px;
+  background: rgba(14, 21, 33, 0.4);
+  border: 1px dashed rgba(255, 56, 96, 0.15);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  justify-content: center;
+}
+
+.empty-icon {
+  width: 60px;
+  height: 60px;
+  color: var(--color-accent);
+  opacity: 0.6;
+  animation: pulse-label 2s infinite;
+}
+
+.empty-title {
+  font-family: var(--font-hud);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.empty-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  max-width: 400px;
+}
+
+/* Footer de Consola */
+footer {
+  text-align: center;
+  padding: 24px;
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  margin-top: auto;
+  position: relative;
+  z-index: 10;
+}
+
+/* Animaciones e Inyecciones de Animación en SVG */
+@keyframes rotate-biohazard {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scan {
+  0% { top: 0%; opacity: 0.7; }
+  50% { top: 100%; opacity: 0.7; }
+  51% { top: 100%; opacity: 0; }
+  52% { top: 0%; opacity: 0; }
+  100% { top: 0%; opacity: 0.7; }
+}
+
+@keyframes ticker-slide {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes pulse-label {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes toast-in {
+  from { transform: translateX(120%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes toast-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes scale-up {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Clases animadas específicas para los vectores SVG de enfermedades */
+.pulse-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw 8s linear infinite alternate, glow-pulse 3s infinite;
+}
+
+.pulse-path-delayed {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw 8s linear infinite alternate;
+  animation-delay: 2s;
+}
+
+.pulse-scale {
+  transform-origin: center;
+  animation: heart-beat 2.5s ease-in-out infinite;
+}
+
+.pulse-scale-delayed {
+  transform-origin: center;
+  animation: heart-beat 2.5s ease-in-out infinite;
+  animation-delay: 1.25s;
+}
+
+.rotate-element {
+  transform-origin: center;
+  animation: rotation 12s linear infinite;
+}
+
+.rotate-element-slow {
+  transform-origin: center;
+  animation: rotation 25s linear infinite;
+}
+
+.glow-dot {
+  animation: blink 2s infinite alternate;
+}
+
+.glow-dot:nth-child(2n) {
+  animation-delay: 0.5s;
+}
+
+.glow-dot:nth-child(3n) {
+  animation-delay: 1s;
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--color-accent)); }
+  50% { filter: drop-shadow(0 0 10px var(--color-accent)); }
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes rotation {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes blink {
+  0% { opacity: 0.3; filter: brightness(0.6); }
+  100% { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 4px #fff); }
+}
+
+/* Adaptación a dispositivos móviles y tablets */
+@media (max-width: 768px) {
+  header {
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .stats-panel {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  main {
+    padding: 20px;
+    gap: 18px;
+  }
+  
+  .controls-hud {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-box-wrapper {
+    max-width: 100%;
+  }
+  
+  .btn-hud {
+    justify-content: center;
+  }
+  
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}

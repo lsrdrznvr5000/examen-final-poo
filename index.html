@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Laboratorio de Monitoreo de Patógenos y Enfermedades Venéreas - Consola Táctica de Control">
+  <title>Outbreak Monitor - Consola Táctica de Patógenos</title>
+  <!-- Estilos del Tablero -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Script de Lucide Icons (Iconografía Vectorial Premium) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Ticker de Noticias (Estilo Plague Inc.) -->
+  <div class="news-ticker-container">
+    <div class="news-label" id="tickerLabel">
+      <i data-lucide="radio" class="toast-icon"></i>
+      Boletín OMS
+    </div>
+    <div class="news-ticker">
+      <span class="news-ticker-text" id="tickerText">
+        Cargando feed de monitoreo epidemiológico global... Iniciando secuenciación genómica... Patógenos venéreos bajo estrecha vigilancia...
+      </span>
+    </div>
+  </div>
+
+  <!-- Encabezado HUD -->
+  <header>
+    <div class="brand">
+      <!-- Icono de Biohazard Animado en SVG -->
+      <svg class="logo-biohazard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <h1>
+        OUTBREAK MONITOR
+        <span>Consola de Patógenos Infecciosos</span>
+      </h1>
+    </div>
+
+    <!-- Panel de Estadísticas Globales -->
+    <div class="stats-panel">
+      <div class="stat-item">
+        <span class="stat-value" id="activePatogensCount">0</span>
+        <span class="stat-label">Patógenos Activos</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value cyan" id="averageSeverity">0%</span>
+        <span class="stat-label">Gravedad Promedio</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="mutationRate">100%</span>
+        <span class="stat-label">Estabilidad Genética</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área Principal de Control -->
+  <main>
+    <!-- Panel de Búsqueda y Mutación -->
+    <div class="controls-hud">
+      <div class="search-box-wrapper">
+        <input type="text" class="search-input" id="searchInput" placeholder="Filtrar patógenos por nombre o síntomas...">
+        <i data-lucide="search" class="search-icon"></i>
+      </div>
+      <button class="btn-hud" id="btnOpenModal">
+        <i data-lucide="dna"></i>
+        Secuenciar Patógeno
+      </button>
+    </div>
+
+    <!-- Rejilla de Enfermedades -->
+    <div class="diseases-grid" id="diseasesGrid">
+      <!-- Las tarjetas de patógenos se renderizarán dinámicamente aquí -->
+      <div class="empty-state">
+        <i data-lucide="shield-alert" class="empty-icon"></i>
+        <h3 class="empty-title">Ningún Patógeno Secuenciado</h3>
+        <p class="empty-desc">Todos los patógenos han sido erradicados o no se han cargado los registros clínicos en el sistema.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de Mutación / Agregar Patógeno -->
+  <div class="modal-overlay" id="mutateModal">
+    <div class="modal-hud">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i data-lucide="activity"></i>
+          Secuenciar Nuevo Patógeno
+        </h2>
+        <button class="btn-close-modal" id="btnCloseModal">
+          <i data-lucide="x" style="width: 24px; height: 24px;"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="pathogenForm" onsubmit="return false;">
+          <!-- Nombre y Tipo -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pathogenName">Nombre del Patógeno</label>
+              <input type="text" class="form-input" id="pathogenName" placeholder="Ej. Herpes Genital (VHS)" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pathogenType">Tipo de Microorganismo</label>
+              <select class="form-select" id="pathogenType">
+                <option value="Bacteria">Bacteria</option>
+                <option value="Virus">Virus</option>
+                <option value="Hongo">Hongo</option>
+                <option value="Parásito">Parásito</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nivel de Amenaza y Severidad -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="threatLevel">Nivel de Amenaza</label>
+              <select class="form-select" id="threatLevel">
+                <option value="Bajo">Bajo</option>
+                <option value="Moderado">Moderado</option>
+                <option value="Alto">Alto</option>
+                <option value="Crítico">Crítico</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Porcentaje de Gravedad</label>
+              <div class="slider-container">
+                <input type="range" class="form-slider" id="severitySlider" min="0" max="100" value="50">
+                <span class="slider-value" id="severitySliderValue">50%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Síntomas dinámicos -->
+          <div class="form-group">
+            <label class="form-label">Lista de Síntomas (Presiona Enter o Coma para agregar)</label>
+            <div class="tag-input-wrapper" id="tagInputWrapper">
+              <!-- Las etiquetas dinámicas se insertan aquí -->
+              <input type="text" class="tag-inner-input" id="symptomInput" placeholder="Ej. Úlceras, Fiebre, Prurito...">
+            </div>
+          </div>
+
+          <!-- Vía de Transmisión -->
+          <div class="form-group">
+            <label class="form-label" for="transmissionText">Mecanismo de Transmisión</label>
+            <textarea class="form-textarea" id="transmissionText" rows="2" placeholder="Ej. Contacto estrecho de fluidos durante coito anal o vaginal sin preservativo..." required></textarea>
+          </div>
+
+          <!-- Imagen Representativa -->
+          <div class="form-group">
+            <label class="form-label">Imagen Representativa del Patógeno</label>
+            <div class="image-selector-tabs">
+              <button type="button" class="tab-btn active" id="tabBtnUpload">Subir Imagen Local</button>
+              <button type="button" class="tab-btn" id="tabBtnUrl">Enlace de Imagen</button>
+            </div>
+
+            <!-- Tab 1: Carga local -->
+            <div class="tab-content active" id="tabContentUpload">
+              <div class="drag-drop-zone" id="dragDropZone">
+                <i data-lucide="upload-cloud" class="drag-drop-icon"></i>
+                <div class="drag-drop-text">Arrastra tu imagen aquí o haz clic para seleccionarla</div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+              </div>
+            </div>
+
+            <!-- Tab 2: Enlace Web -->
+            <div class="tab-content" id="tabContentUrl">
+              <input type="url" class="form-input" id="imageUrlInput" placeholder="https://ejemplo.com/patogeno.jpg">
+            </div>
+
+            <!-- Previsualización -->
+            <div class="image-preview-hud" id="imagePreviewContainer">
+              <img id="imagePreview" src="" alt="Previsualización de patógeno">
+              <button type="button" class="btn-remove-preview" id="btnRemovePreview">
+                <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="btnCancelModal">Cancelar</button>
+        <button type="button" class="btn-hud" id="btnSavePathogen">
+          <i data-lucide="shield-alert"></i>
+          Mutar Patógeno
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor para Avisos de Alertas Globales -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer Informativo -->
+  <footer>
+    CONSOLA DE MONITOREO EPIDEMIOLÓGICO Y CONTENCIÓN BIOLÓGICA &copy; 2026. PROYECTO CÓDIGO UDEC.
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
